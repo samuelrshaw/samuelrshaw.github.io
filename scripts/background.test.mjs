@@ -50,7 +50,7 @@ test('worker path fetches, decodes and samples mountains away from the main thre
   assert.equal(composition[2] + composition[4], resize.rows);
   assert.ok(Math.abs(composition[3]/composition[4] - 1280/853) < .01, 'valley retains its proportions');
   assert.ok(composition[1] < 0, 'phone crops into the valley');
-  assert.equal(resize.columns,142);
+  assert.equal(resize.columns,98);
 });
 test('browsers without worker support retain the image-sampling fallback', async () => {
   const app = setup(false);
