@@ -11,17 +11,14 @@
   let worker=null,renderer=null,loaded=false,setup=null,pointerFrame=0,resizeFrame=0,startupTimer=null;
   const restingSun = () => ({x:.79, y:window.innerWidth < 700 ? .14 : .23});
   let pointer=restingSun();
-  // Keep the eastern summit in frame on a narrow screen instead of squeezing the range.
+  // Keep the Jenny Lake panorama's proportions and frame the central massif on phones.
   function sampleTerrain(ctx, image, { columns, rows, width }) {
     const phone = width < 700;
-    const imageWidth = Math.round(columns * (phone ? 2.4 : 1));
-    const imageHeight = Math.round(rows * (phone ? .82 : .92));
-    const top = rows - imageHeight - (phone ? Math.round(rows*.27) : 0);
-    if (phone) {
-      ctx.fillStyle = '#465c6d';
-      ctx.fillRect(0, top+imageHeight-1, columns, rows);
-    }
-    ctx.drawImage(image, columns - imageWidth, top, imageWidth, imageHeight);
+    const aspect = 10722 / 3626;
+    const imageWidth = Math.max(columns, Math.round(rows * (phone ? .86 : .72) * aspect));
+    const imageHeight = Math.round(imageWidth / aspect);
+    const left = Math.round((columns - imageWidth) * (phone ? .64 : .5));
+    ctx.drawImage(image, left, rows - imageHeight, imageWidth, imageHeight);
   }
 
   function createRenderer(surface, clock) {
@@ -34,7 +31,6 @@
     let hidden = false, reduced = false, timer = null, last = null, elapsed = 0, ready = false;
     const stars = [[.065,.22],[.12,.09],[.22,.26],[.33,.15],[.41,.07],[.56,.22],[.62,.13],[.75,.08],[.86,.29],[.95,.12]];
     const clouds = [[.08,.16,.13,.0021],[.43,.26,.20,.0012],[.83,.10,.10,.0017]];
-    const farPeaks = [[-.1,.58],[.02,.48],[.08,.51],[.18,.39],[.23,.45],[.32,.41],[.45,.58],[.54,.48],[.59,.51],[.69,.39],[.76,.44],[.85,.36],[.97,.52],[1.1,.46]];
 
     function layer() {
       const c = typeof document === 'undefined'
@@ -71,12 +67,12 @@
       leftRim = layer();
       rightRim = layer();
       const left = leftRim.getContext('2d'), right = rightRim.getContext('2d');
-      left.fillStyle = right.fillStyle = '#ffe1ae';
+      left.fillStyle = right.fillStyle = '#eed4b4';
       for (let x = 1; x < cols-1; x++) {
         if (ridge[x] === rows) continue;
         const slope = ridge[x+1] - ridge[x-1];
         const face = slope > 0 ? right : left;
-        face.fillRect(x, ridge[x], 1, Math.min(3, 1+Math.abs(slope)*.45));
+        face.fillRect(x, ridge[x], 1, 1);
       }
       schedule(0);
     }
@@ -98,19 +94,19 @@
         for (const [sx,sy] of stars) ctx.fillRect(Math.round(sx*cols),Math.round(sy*rows),1,1);
         ctx.globalAlpha = 1;
       }
-      const radius = Math.max(3,Math.round(Math.min(cols,rows)*.048));
+      const radius = Math.max(3,Math.round(Math.min(cols,rows)*.031));
       const glow = ctx.createRadialGradient(x,y,0,x,y,radius*4);
       glow.addColorStop(0,'rgba(255,219,145,.56)');
       glow.addColorStop(1,'rgba(255,222,154,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);
-      ctx.fillStyle = tone([255,222,148],[255,195,151],dusk);
+      ctx.fillStyle = tone([255,237,196],[255,207,168],dusk);
       for(let dy=-radius; dy<=radius; dy++) {
         const half = Math.round(Math.sqrt(radius*radius-dy*dy));
         ctx.fillRect(x-half,y+dy,half*2+1,1);
       }
       ctx.fillStyle = tone([243,242,221],[228,202,194],dusk);
-      ctx.globalAlpha = .65;
+      ctx.globalAlpha = .24;
       for (const [start,cy,w,speed] of clouds) {
         const cx = Math.round((((start+elapsed*speed+w)%(1+2*w))-w)*cols);
         const span = Math.max(6,Math.round(w*cols)), top = Math.round(cy*rows);
@@ -119,19 +115,12 @@
         }
       }
       ctx.globalAlpha = 1;
-      // An angular, pale back range remains visible through the central pass.
-      ctx.fillStyle = tone([164,185,194],[156,143,168],dusk);
-      ctx.beginPath();
-      ctx.moveTo(0,rows);
-      const backdropOffset = cols < rows ? -.14 : 0;
-      for (const [px,py] of farPeaks) ctx.lineTo(Math.round(px*cols),Math.round((py+backdropOffset)*rows));
-      ctx.lineTo(cols,rows); ctx.closePath(); ctx.fill();
       ctx.drawImage(terrain,0,0);
       ctx.globalAlpha = dusk;
       ctx.drawImage(duskTerrain,0,0);
-      ctx.globalAlpha = (1-dusk)*(.95-.75*sun.x);
+      ctx.globalAlpha = (1-dusk)*(.32-.22*sun.x);
       ctx.drawImage(leftRim,0,0);
-      ctx.globalAlpha = (1-dusk)*(.2+.75*sun.x);
+      ctx.globalAlpha = (1-dusk)*(.1+.22*sun.x);
       ctx.drawImage(rightRim,0,0);
       ctx.globalAlpha = 1;
     }
@@ -240,7 +229,7 @@
   function resize(){
     resizeFrame=0;
     const width=window.innerWidth,height=window.innerHeight;
-    const columns=Math.max(64,Math.min(512,Math.round(width/(width<700?3:4)))),rows=Math.ceil(height/(width/columns));
+    const columns=Math.max(96,Math.min(960,Math.round(width/2))),rows=Math.ceil(height/(width/columns));
     setup = { type: 'resize', width, height, columns, rows };
     if (worker) {
       worker.postMessage(setup);

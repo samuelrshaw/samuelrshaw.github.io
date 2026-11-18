@@ -71,7 +71,7 @@ test('image delivery reserves space, prioritizes the first About photo and keeps
   assert.equal(config.projects.drift.logo.src, '/media/vollo-logo.webp');
 });
 
-function browser(pathname, hash = '', { prerendered = false, savedCaptions = null } = {}) {
+function browser(pathname, hash = '', { prerendered = false, savedCaptions = null, controls = {} } = {}) {
   const listeners = { document: {}, window: {}, main: {} };
   const main = { innerHTML: '', dataset: {}, focus() {}, addEventListener(n, fn) { (listeners.main[n] ||= []).push(fn); } };
   let htmlWrites = 0;
@@ -84,8 +84,9 @@ function browser(pathname, hash = '', { prerendered = false, savedCaptions = nul
   const stack = [];
   function move(_, __, path) { const url = new URL(path, location.origin); Object.assign(location, { pathname: url.pathname, search: url.search, hash: url.hash }); }
   const context = vm.createContext({ URL, location, history: { replaceState: move, pushState(...args) { stack.push(location.pathname); move(...args); } }, localStorage: { getItem: () => savedCaptions }, document: {
-    querySelector(s) { return s === 'main' ? main : s.includes('description') ? metadata.description : s.includes('canonical') ? metadata.canonical : null; },
-    querySelectorAll: () => nav,
+    documentElement: {classList: {toggle() {}}},
+    querySelector(s) { return s === 'main' ? main : s.includes('description') ? metadata.description : s.includes('canonical') ? metadata.canonical : controls[s] || null; },
+    querySelectorAll: s => s.includes('.site-header') ? [main] : nav,
     addEventListener(n, fn) { listeners.document[n] = fn; }
   }, window: { scrollTo() {}, addEventListener(n, fn) { listeners.window[n] = fn; } } });
   context.window.PortfolioPages = pages;
@@ -93,6 +94,25 @@ function browser(pathname, hash = '', { prerendered = false, savedCaptions = nul
   vm.runInContext(fs.readFileSync(new URL('app.js', root), 'utf8'), context);
   return { context, location, main, nav, metadata, listeners, stack, htmlWrites };
 }
+test('scenery mode makes content inert and returns focus to the toggle on tap or Escape', () => {
+  let focus;
+  function button() {
+    return {hidden: true, focus() { focus = this; }, addEventListener(name, action) { this[name] = action; }};
+  }
+  const toggle = button(), back = button();
+  const b = browser('/projects/vollo/', '', {prerendered:true, controls:{'.scenery-toggle':toggle,'.scenery-return':back}});
+  for (const exit of [() => back.click(), () => b.listeners.document.keydown({key:'Escape'})]) {
+    toggle.click();
+    assert.equal(b.main.inert, true);
+    assert.equal(back.hidden, false);
+    assert.equal(focus, back);
+    exit();
+    assert.equal(b.main.inert, false);
+    assert.equal(back.hidden, true);
+    assert.equal(focus, toggle);
+    assert.equal(b.location.pathname, '/projects/vollo/');
+  }
+});
 test('first load keeps static content unless a legacy bookmark or saved caption needs rendering', () => {
   assert.equal(browser('/projects/vollo/', '', { prerendered: true }).htmlWrites, 0);
   const legacy = browser('/', '#/projects/vollo', { prerendered: true });

@@ -47,9 +47,10 @@ test('worker path fetches, decodes and samples mountains away from the main thre
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(workerReads >= 1);
   const composition = app.draws.find(args => args.length === 5);
-  assert.equal(composition[2], resize.rows - Math.round(resize.rows * .82) - Math.round(resize.rows *.27));
-  assert.ok(composition[1] < 0, 'phone crops to the eastern summit');
-  assert.equal(resize.columns,130);
+  assert.equal(composition[2] + composition[4], resize.rows);
+  assert.ok(Math.abs(composition[3]/composition[4] - 10722/3626) < .01, 'panorama retains its proportions');
+  assert.ok(composition[1] < 0, 'phone crops to the central massif');
+  assert.equal(resize.columns,195);
 });
 test('browsers without worker support retain the image-sampling fallback', async () => {
   const app = setup(false);

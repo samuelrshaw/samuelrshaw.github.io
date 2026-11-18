@@ -77,6 +77,28 @@
     return false;
   }
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sceneryToggle = document.querySelector('.scenery-toggle');
+  if (sceneryToggle) {
+    const returnButton = document.querySelector('.scenery-return');
+    const panels = document.querySelectorAll('.site-header, main, .skip-link');
+    function showScenery(show) {
+      document.documentElement.classList.toggle('scenery-only', show);
+      returnButton.hidden = !show;
+      if (show) {
+        transition?.skipTransition();
+        returnButton.focus({preventScroll: true});
+      }
+      for (const panel of panels) panel.inert = show;
+      if (!show) sceneryToggle.focus({preventScroll: true});
+    }
+    sceneryToggle.hidden = false;
+    sceneryToggle.addEventListener('click', () => showScenery(true));
+    returnButton.addEventListener('click', () => showScenery(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !returnButton.hidden) showScenery(false);
+    });
+    window.addEventListener('popstate', () => { if (!returnButton.hidden) showScenery(false); });
+  }
   let navigation = 0;
   let transition;
   function projectPath(path) {
@@ -98,6 +120,7 @@
     const shared = projectPath(to) ? to : projectPath(from) ? from : null;
     const animate = document.startViewTransition && !reduceMotion();
     const source = animate && preview(shared);
+    const previousTop = animate && main.getBoundingClientRect?.().top;
     if (source) source.style.viewTransitionName = 'project-preview';
     let target;
     function update() {
@@ -107,10 +130,21 @@
       window.scrollTo({top: destination.y || 0, behavior: 'instant'});
       const focus = routes.includes(destination.focus) && main.querySelector(`a[href="${destination.focus}"]`);
       (focus || main).focus({preventScroll: true});
+      if (typeof previousTop === 'number') {
+        document.documentElement.style.setProperty('--previous-page-offset', (previousTop - main.getBoundingClientRect().top) + 'px');
+      }
       target = source && preview(shared);
       if (target) target.style.viewTransitionName = 'project-preview';
+      // Give a cold project image one short decode window before taking its snapshot.
+      if (target?.decode && !target.complete) {
+        return Promise.race([target.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 100))]);
+      }
     }
-    if (!animate) { update(); return; }
+    if (!animate) {
+      update();
+      if (main.animate && !reduceMotion()) main.animate([{opacity: .35}, {opacity: 1}], {duration: 230, easing: 'ease-out'});
+      return;
+    }
     transition = document.startViewTransition(update);
     // A second navigation may supersede the snapshot before it becomes ready.
     transition.ready.catch(error => { if (error.name !== 'AbortError') console.error(error); });
