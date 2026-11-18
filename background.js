@@ -259,7 +259,8 @@
   function resize(){
     resizeFrame=0;
     const width=window.innerWidth,height=window.innerHeight;
-    const columns=Math.max(96,Math.min(768,Math.round(width/2.5))),rows=Math.ceil(height/(width/columns));
+    const columns = Math.max(88, Math.min(700, Math.round(width / 2.75)));
+    const rows = Math.ceil(height / (width / columns));
     setup = { type: 'resize', width, height, columns, rows };
     if (worker) {
       worker.postMessage(setup);
