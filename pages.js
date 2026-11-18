@@ -26,7 +26,10 @@
   }
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const arrow = '<span aria-hidden="true">&#8599;</span>';
-  const bullets = items => `<ul class="notes-list">${items.map(x=>x === 'Searching for spring 2027 internships.' ? `<li class="internship-highlight"><span>${escape(x)}</span></li>` : `<li>${escape(x)}</li>`).join('')}</ul>`;
+  const bullets = items => `<ul class="notes-list">${items.map(item =>
+    typeof item === 'string' ? `<li>${escape(item)}</li>` :
+      `<li class="${escape(item.highlight)}"><strong>${escape(item.text)}</strong></li>`
+  ).join('')}</ul>`;
 
   function frame(title, body, className = '', label = title) {
     return `<section class="window ${className}" aria-label="${escape(label)}"><div class="window-chrome"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${escape(title)}</span></div>${body}</section>`;
@@ -66,9 +69,9 @@
 
   function home() {
     return `<div class="desktop home-desktop">${frame('hello.txt', `<div class="intro-body"><h1>hey, i'm <span class="name-highlight">sam.</span></h1>${bullets([
-      'Studying Mechatronics Engineering at the University of Waterloo.',
+      { text: 'Studying Mechatronics Engineering at the University of Waterloo.', highlight: 'education-highlight' },
       'Into software, robotics, and learning how things work.',
-      'Searching for spring 2027 internships.'
+      { text: 'Searching for spring 2027 internships.', highlight: 'internship-highlight' }
     ])}<div class="intro-links"><a class="button" href="/projects/">View projects <span aria-hidden="true">→</span></a><a class="text-link" href="/about/">more about me</a></div><section class="current-projects" aria-labelledby="current-projects-title"><h2 class="small-label" id="current-projects-title">currently working on</h2>${bullets([
       'Autonomous Tower of Hanoi solver',
       '150 g “fairyweight” battle bot',

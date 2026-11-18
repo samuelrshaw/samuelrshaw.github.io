@@ -37,6 +37,8 @@ test('every direct URL contains its content, unique metadata, and working asset 
 });
 test('project previews have one destination and the lead media follows the detail heading', () => {
   const home = pages.render(config, '/').html;
+  assert.match(home, /class="education-highlight"><strong>Studying Mechatronics Engineering at the University of Waterloo\.<\/strong>/);
+  assert.match(home, /class="internship-highlight"><strong>Searching for spring 2027 internships\.<\/strong>/);
   assert.ok(home.indexOf('View projects') < home.indexOf('currently working on'));
   const listing = pages.render(config, '/projects/').html;
   for (const route of ['/projects/vollo/', '/projects/library/']) {
@@ -106,6 +108,11 @@ test('scenery mode makes content inert and returns focus to the toggle on tap or
     assert.equal(b.main.inert, true);
     assert.equal(back.hidden, false);
     assert.equal(focus, back);
+    back.pointerdown({clientX: 30, clientY: 50});
+    back.pointermove({clientX: 35, clientY: 210});
+    back.pointerup();
+    back.click({detail: 1});
+    assert.equal(b.main.inert, true, 'dragging the sun must keep the landscape open');
     exit();
     assert.equal(b.main.inert, false);
     assert.equal(back.hidden, true);

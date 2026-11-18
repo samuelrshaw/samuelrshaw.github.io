@@ -80,6 +80,7 @@
   const sceneryToggle = document.querySelector('.scenery-toggle');
   if (sceneryToggle) {
     const returnButton = document.querySelector('.scenery-return');
+    let dragStart, dragged = false;
     const panels = document.querySelectorAll('.site-header, main, .skip-link');
     function showScenery(show) {
       document.documentElement.classList.toggle('scenery-only', show);
@@ -93,7 +94,19 @@
     }
     sceneryToggle.hidden = false;
     sceneryToggle.addEventListener('click', () => showScenery(true));
-    returnButton.addEventListener('click', () => showScenery(false));
+    returnButton.addEventListener('pointerdown', event => {
+      dragStart = [event.clientX, event.clientY];
+      dragged = false;
+    });
+    returnButton.addEventListener('pointermove', event => {
+      if (dragStart && Math.hypot(event.clientX-dragStart[0], event.clientY-dragStart[1]) > 8) dragged = true;
+    });
+    returnButton.addEventListener('pointerup', () => { dragStart = null; });
+    returnButton.addEventListener('pointercancel', () => { dragStart = null; });
+    returnButton.addEventListener('click', event => {
+      if (!dragged || !event?.detail) showScenery(false);
+      dragged = false;
+    });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !returnButton.hidden) showScenery(false);
     });
