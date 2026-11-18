@@ -7,7 +7,9 @@ const source = fs.readFileSync(new URL('../background.js', import.meta.url), 'ut
 function setup(useWorker) {
   const sent = [], timers = [], draws = [];
   let reads = 0, image, workerCode, workerInstance;
-  const context2d = { imageSmoothingEnabled: false, clearRect() {}, fillRect() {}, drawImage(...args) { draws.push(args); }, getImageData() { reads++; return { data: new Uint8ClampedArray(65 * 141 * 4) }; } };
+  const buffer = (width,height) => ({data:new Uint8ClampedArray(width*height*4)});
+  const context2d = { imageSmoothingEnabled: false, clearRect() {}, fillRect() {}, createImageData:buffer, putImageData() {},
+    drawImage(...args) { draws.push(args); }, getImageData(x,y,width,height) { reads++; return buffer(width,height); } };
   const canvas = { dataset: {}, getContext: () => context2d, transferControlToOffscreen: () => ({}), replaceWith() {}, cloneNode() { return { ...this, dataset: {} }; } };
   const window = { innerWidth: 390, innerHeight: 844, PORTFOLIO: { background: { src: '/mountains.png' } }, matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} };
   const context = vm.createContext({ window, document: { hidden: false, getElementById: () => canvas, createElement: () => ({ getContext: () => context2d }), addEventListener() {} },
@@ -44,7 +46,10 @@ test('worker path fetches, decodes and samples mountains away from the main thre
   }
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(workerReads >= 1);
-  assert.equal(app.draws.at(-1)[2], resize.rows - Math.round(resize.rows * .76));
+  const composition = app.draws.find(args => args.length === 5);
+  assert.equal(composition[2], resize.rows - Math.round(resize.rows * .82) - Math.round(resize.rows *.27));
+  assert.ok(composition[1] < 0, 'phone crops to the eastern summit');
+  assert.equal(resize.columns,130);
 });
 test('browsers without worker support retain the image-sampling fallback', async () => {
   const app = setup(false);

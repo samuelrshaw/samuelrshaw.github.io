@@ -29,7 +29,7 @@
   const bullets = items => `<ul class="notes-list">${items.map(x=>x === 'Searching for spring 2027 internships.' ? `<li class="internship-highlight"><span>${escape(x)}</span></li>` : `<li>${escape(x)}</li>`).join('')}</ul>`;
 
   function frame(title, body, className = '', label = title) {
-    return `<section class="window ${className}" aria-label="${escape(label)}"><div class="window-chrome"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${escape(title)}</span><span class="window-corner" aria-hidden="true">&#8599;</span></div>${body}</section>`;
+    return `<section class="window ${className}" aria-label="${escape(label)}"><div class="window-chrome"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${escape(title)}</span></div>${body}</section>`;
   }
 
   function mediaWindow(title, item, className = '', kind = 'photo') {
@@ -38,12 +38,12 @@
       const dimensions = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : '';
       const candidates = item.previews ? [...item.previews, { src: item.src, width: item.width }] : [];
       const sizes = className.includes('about-photo')
-        ? '(max-width: 720px) calc(100vw - 52px), (max-width: 960px) calc((100vw - 84px) / 2), 350px'
-        : '(max-width: 720px) calc(100vw - 52px), 600px';
+        ? '(max-width: 360px) calc(100vw - 22px), (max-width: 700px) calc(100vw - 34px), (max-width: 850px) 44vw, min(29vw, 370px)'
+        : '(max-width: 360px) calc(100vw - 22px), (max-width: 700px) calc(100vw - 34px), min(51vw, 645px)';
       const responsive = candidates.length
         ? ` srcset="${candidates.map(image => escape(image.src) + ' ' + image.width + 'w').join(', ')}" sizes="${sizes}"`
         : '';
-      const loading = item.priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const loading = item.priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="low"';
       content = `<figure class="media-figure"><button class="media-image-link" type="button" data-full-image="${escape(item.src)}" aria-label="Open full size: ${escape(item.alt || item.title || title)}"><img src="${escape(item.src)}"${responsive}${dimensions} alt="${escape(item.alt || '')}" ${loading} decoding="async"><span class="image-open-hint">open full size &#8599;</span></button>${item.caption ? `<figcaption>${escape(item.caption)}</figcaption>` : ''}</figure>`;
     } else if (item?.type === 'video' && item.src) {
       content = `<figure class="media-figure"><video controls preload="metadata" ${item.poster ? `poster="${escape(item.poster)}"` : ''}><source src="${escape(item.src)}" type="video/mp4">Your browser cannot play this video.</video>${item.caption ? `<figcaption>${escape(item.caption)}</figcaption>` : ''}</figure>`;
@@ -69,11 +69,11 @@
       'Studying Mechatronics Engineering at the University of Waterloo.',
       'Into software, robotics, and learning how things work.',
       'Searching for spring 2027 internships.'
-    ])}<section class="current-projects" aria-labelledby="current-projects-title"><h2 class="small-label" id="current-projects-title">currently working on</h2>${bullets([
+    ])}<div class="intro-links"><a class="button" href="/projects/">View projects <span aria-hidden="true">→</span></a><a class="text-link" href="/about/">more about me</a></div><section class="current-projects" aria-labelledby="current-projects-title"><h2 class="small-label" id="current-projects-title">currently working on</h2>${bullets([
       'Autonomous Tower of Hanoi solver',
       '150 g “fairyweight” battle bot',
       'Autonomous RC car'
-    ])}</section><a class="button" href="/about/">more about me <span aria-hidden="true">↗</span></a></div>`, 'intro-window', 'Introduction')}${recent()}</div>`;
+    ])}</section></div>`, 'intro-window', 'Introduction')}${recent()}</div>`;
   }
 
 
@@ -84,7 +84,12 @@
 
   function projectCard(id) {
     const p = config.projects[id];
-    return frame(`${p.filename}.project`, `<div class="project-card-body"><div class="card-head">${projectGlyph(id)}<span class="small-label">${escape(p.category)}</span></div><h2><a href="/projects/${id === 'drift' ? 'vollo' : id}/">${escape(p.name)}</a></h2><p>${escape(p.description)}</p><a class="card-preview has-image" href="/projects/${id === 'drift' ? 'vollo' : id}/" aria-label="View ${escape(p.name)}"><img src="${escape(p.media[0].previews?.[1]?.src || p.media[0].src)}" width="${p.media[0].width}" height="${p.media[0].height}" alt="${escape(p.media[0].alt)}" loading="lazy" decoding="async"></a><a class="text-link" href="/projects/${id === 'drift' ? 'vollo' : id}/">take a look ${arrow}</a></div>`, `project-card ${id}-card`);
+    const lead = p.media[0];
+    const path = '/projects/' + (id === 'drift' ? 'vollo' : id) + '/';
+    return frame(`${p.filename}.project`, `<a class="project-card-body" href="${path}" aria-label="View ${escape(p.name)}">
+      <div class="card-preview"><img src="${escape(lead.previews?.[1]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="${escape(lead.alt)}" decoding="async"></div>
+      <div class="card-copy"><div class="small-label">${escape(p.category)}</div><h2>${escape(p.name)}</h2><p>${escape(p.description)}</p><span class="card-open" aria-hidden="true">↗</span></div>
+    </a>`, `project-card ${id}-card`);
   }
 
   function projects() {
@@ -93,7 +98,13 @@
 
   function detail(id) {
     const p = config.projects[id];
-    return `<div class="project-desktop project-desktop-${id === 'drift' ? 'vollo' : 'library'}">${frame(`${p.filename}.txt`, `<div class="page-heading detail-heading"><a class="back-link" href="/projects/">&#8592; all projects</a><h1>${escape(p.name)}<span class="heading-period">.</span></h1><p>${escape(p.introduction)}</p></div>`, 'heading-window', p.name)}<div class="desktop detail-desktop">${frame('the-short-version.txt', `<div class="detail-notes"><p class="eyebrow">what it is</p><h2>${id === 'drift' ? 'Send it over.' : 'A place for every score.'}</h2>${bullets(p.overview)}</div>`, 'overview-window')}${mediaWindow(`${p.filename}-01.png`, p.media[0], 'detail-photo-one', 'screenshot')}${frame(id === 'drift' ? 'project-lessons.txt' : 'behind-the-project.txt', `<div class="detail-notes"><p class="eyebrow">${id === 'drift' ? 'looking back' : 'a few notes'}</p><h2>${id === 'drift' ? 'Things I learned from this project.' : 'From scores to records.'}</h2>${bullets(p.notes)}</div>`, 'process-window')}${p.video ? mediaWindow(`${p.filename}-demo.mp4`, p.video, 'detail-video', 'video') : ''}${mediaWindow(`${p.filename}-02.png`, p.media[1], p.media[1].title === 'microsoft-store.png' ? 'detail-photo-two store-photo' : 'detail-photo-two', 'screenshot')}${p.media.slice(2).map((item, index) => mediaWindow(`${p.filename}-${index + 3}.png`, item, 'detail-extra-photo', 'screenshot')).join('')}</div></div>`;
+    const title = frame(`${p.filename}.txt`, `<div class="page-heading detail-heading"><a class="back-link" href="/projects/">&#8592; all projects</a><h1>${escape(p.name)}<span class="heading-period">.</span></h1><p>${escape(p.introduction)}</p></div>`, 'heading-window', p.name);
+    const lead = mediaWindow(`${p.filename}-01.png`, { ...p.media[0], priority: true }, 'detail-photo-one', 'screenshot');
+    const overview = frame('the-short-version.txt', `<div class="detail-notes"><p class="eyebrow">what it is</p><h2>${id === 'drift' ? 'Send it over.' : 'A place for every score.'}</h2>${bullets(p.overview)}</div>`, 'overview-window');
+    const lessons = frame(id === 'drift' ? 'project-lessons.txt' : 'behind-the-project.txt', `<div class="detail-notes"><p class="eyebrow">${id === 'drift' ? 'looking back' : 'a few notes'}</p><h2>${id === 'drift' ? 'Things I learned from this project.' : 'From scores to records.'}</h2>${bullets(p.notes)}</div>`, 'process-window');
+    const video = p.video ? mediaWindow(`${p.filename}-demo.mp4`, p.video, 'detail-video', 'video') : '';
+    const supporting = p.media.slice(1).map(item => mediaWindow(item.title, item, 'detail-photo-two', 'screenshot')).join('');
+    return `<div class="project-desktop project-desktop-${id === 'drift' ? 'vollo' : 'library'}">${title}${lead}${overview}${video}${supporting}${lessons}</div>`;
   }
 
 

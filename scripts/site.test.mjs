@@ -35,6 +35,16 @@ test('every direct URL contains its content, unique metadata, and working asset 
   }
   assert.equal(titles.size, 5); assert.equal(descriptions.size, 5);
 });
+test('project previews have one destination and the lead media follows the detail heading', () => {
+  const home = pages.render(config, '/').html;
+  assert.ok(home.indexOf('View projects') < home.indexOf('currently working on'));
+  const listing = pages.render(config, '/projects/').html;
+  for (const route of ['/projects/vollo/', '/projects/library/']) {
+    assert.equal(listing.split('href="' + route + '"').length - 1, 1);
+    const detail = pages.render(config, route).html;
+    assert.ok(detail.indexOf('detail-photo-one') < detail.indexOf('overview-window'));
+  }
+});
 test('unknown routes have an error document and are excluded from the sitemap', () => {
   assert.equal(pages.render(config, '/does-not-exist/').notFound, true);
   assert.match(fs.readFileSync(new URL('404.html', root), 'utf8'), /content="noindex"/);
@@ -122,4 +132,33 @@ test('normal navigation and Back update content, metadata and active tab; modifi
   b.location.pathname = b.stack.pop(); b.listeners.window.popstate();
   assert.ok(b.main.innerHTML.includes(expected['/']));
   assert.equal(b.metadata.canonical.href, 'https://samuelshaw.ca/');
+});
+
+test('a superseded transition cannot render or steal focus from a later navigation', async () => {
+  const b = browser('/');
+  const transitions = [];
+  let focusChanges = 0;
+  b.main.focus = () => { focusChanges++; };
+  b.main.querySelector = () => null;
+  b.main.querySelectorAll = () => [];
+  b.context.window.matchMedia = () => ({ matches: false });
+  b.context.document.startViewTransition = update => {
+    let skip;
+    const ready = new Promise((resolve, reject) => {
+      skip = () => reject(Object.assign(new Error('skipped'), {name: 'AbortError'}));
+    });
+    transitions.push(update);
+    return { ready, finished: Promise.resolve(), skipTransition: skip };
+  };
+  for (const path of ['/about/', '/projects/']) {
+    const link = {href: new URL(path, b.location.origin).href, hasAttribute: () => false};
+    b.listeners.document.click({button: 0, target: { closest: () => link }, preventDefault() {}});
+  }
+  transitions[1]();
+  const expected = b.main.innerHTML;
+  transitions[0]();
+  assert.equal(focusChanges, 1);
+  assert.equal(b.main.innerHTML, expected);
+  assert.equal(b.main.dataset.route, '/projects/');
+  await new Promise(resolve => setImmediate(resolve));
 });
