@@ -7,7 +7,7 @@ Static HTML, CSS, and JavaScript. The repository root is the published website. 
 - Home: introduction and recent projects.
 - About: seven photos with editable captions saved in the visitor’s browser and a JSON export.
 - Projects: [Digital Music Library](https://samuelshaw.ca/projects/library/) and [Vollo](https://samuelshaw.ca/projects/vollo/), with screenshots and the Vollo demo video.
-- The alpine meadow is an original landscape illustration. Clouds drift while the sun is up, and stars twinkle after it drops behind the ridge. Choose **View mountains** and drag on a touchscreen to move the sun. Tap or press Escape to return. The reduced-motion setting gives a still view.
+- The background uses the illustrated glacial valley with a winding river. Clouds drift while the sun is up, and stars twinkle after it drops behind the ridge. Choose **View mountains** and drag on a touchscreen to move the sun. Tap or press Escape to return. The reduced-motion setting gives a still view.
 
 Use `npm run dev` to regenerate pages and start a local HTTP server. Public URLs are `/`, `/about/`, `/projects/`, `/projects/library/`, and `/projects/vollo/`. Each URL has a complete HTML document, title, description, canonical URL, and crawlable navigation. Existing `/#/...` links migrate to the matching clean URL in the browser. Navigation uses the History API when JavaScript is enabled and normal page loads otherwise.
 

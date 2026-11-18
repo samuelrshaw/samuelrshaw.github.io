@@ -11,14 +11,18 @@
   let worker=null,renderer=null,loaded=false,setup=null,pointerFrame=0,resizeFrame=0,startupTimer=null;
   const restingSun = () => ({x:.79, y:window.innerWidth < 700 ? .14 : .23});
   let pointer=restingSun();
-  // Frame the pass and lake in portrait. Leave room for sky on ultrawide screens.
+  // Keep the winding river and eastern ridge in the portrait crop.
   function sampleTerrain(ctx, image, { columns, rows }) {
     const portrait = rows > columns;
-    const aspect = 1280 / 600;
-    const imageWidth = Math.max(columns, Math.round(rows * (portrait ? .72 : .77) * aspect));
-    const imageHeight = Math.min(Math.round(rows * .94), Math.round(imageWidth / aspect));
-    const left = Math.round((columns - imageWidth) * (portrait ? .49 : .5));
-    ctx.drawImage(image, left, rows - imageHeight, imageWidth, imageHeight);
+    const aspect = image.width / image.height;
+    const imageWidth = Math.max(columns, Math.round(rows * (portrait ? .78 : .82) * aspect));
+    const imageHeight = Math.round(imageWidth / aspect);
+    const left = Math.round((columns - imageWidth) * (portrait ? .65 : .5));
+    const top = Math.max(rows - imageHeight, Math.round(rows*.31 - imageHeight*.2));
+    // Average fine marks into each landscape pixel before displaying the crisp grid.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, left, top, imageWidth, imageHeight);
   }
 
   function createRenderer(surface, clock) {
@@ -51,6 +55,18 @@
       const day = terrain.getContext('2d');
       const pixels = day.createImageData(cols, rows);
       pixels.data.set(data.pixels);
+      // Gently group close tones into washes and lift the deepest forest shadows.
+      // This grade is cached on resize; the animated sky stays at its original colors.
+      const rgba = pixels.data;
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (!rgba[i+3]) continue;
+        const value = .21*rgba[i] + .72*rgba[i+1] + .07*rgba[i+2];
+        const wash = .82*(Math.round(value/12)*12) + .18*value;
+        const lift = (1-value/255)*19;
+        rgba[i]   = wash + .88*(rgba[i]-value) + lift;
+        rgba[i+1] = wash + .88*(rgba[i+1]-value) + lift + 2;
+        rgba[i+2] = wash + .88*(rgba[i+2]-value) + lift + 3;
+      }
       day.putImageData(pixels, 0, 0);
       duskTerrain = layer();
       const dusk = duskTerrain.getContext('2d');
@@ -197,7 +213,6 @@
           lastResize = data;
           const sample = new OffscreenCanvas(data.columns, data.rows);
           const context = sample.getContext('2d', { willReadFrequently: true });
-          context.imageSmoothingEnabled = false;
           if (mountainImage) {
             sampleTerrain(context, mountainImage, data);
           }
@@ -244,13 +259,13 @@
   function resize(){
     resizeFrame=0;
     const width=window.innerWidth,height=window.innerHeight;
-    const columns=Math.max(96,Math.min(960,Math.round(width/2))),rows=Math.ceil(height/(width/columns));
+    const columns=Math.max(96,Math.min(768,Math.round(width/2.5))),rows=Math.ceil(height/(width/columns));
     setup = { type: 'resize', width, height, columns, rows };
     if (worker) {
       worker.postMessage(setup);
       return;
     }
-    sample.width=columns;sample.height=rows;sampleCtx.imageSmoothingEnabled=false;sampleCtx.clearRect(0,0,columns,rows);
+    sample.width=columns;sample.height=rows;sampleCtx.clearRect(0,0,columns,rows);
     if(loaded) sampleTerrain(sampleCtx, image, setup);
     renderer.update({ ...setup, pixels: sampleCtx.getImageData(0,0,columns,rows).data });
   }

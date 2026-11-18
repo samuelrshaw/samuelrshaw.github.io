@@ -13,7 +13,7 @@ function setup(useWorker) {
   const canvas = { dataset: {}, getContext: () => context2d, transferControlToOffscreen: () => ({}), replaceWith() {}, cloneNode() { return { ...this, dataset: {} }; } };
   const window = { innerWidth: 390, innerHeight: 844, PORTFOLIO: { background: { src: '/mountains.png' } }, matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} };
   const context = vm.createContext({ window, document: { hidden: false, getElementById: () => canvas, createElement: () => ({ getContext: () => context2d }), addEventListener() {} },
-    Image: class { constructor() { image = this; } },
+    Image: class { constructor() { image = this; this.width = 1280; this.height = 853; } },
     Worker: useWorker ? class { constructor() { this.sent = sent; workerInstance = this; } postMessage(message) { sent.push(message); } terminate() {} } : undefined,
     OffscreenCanvas: useWorker ? class {} : undefined,
     createImageBitmap: async () => ({ close() {} }),
@@ -36,7 +36,7 @@ test('worker path fetches, decodes and samples mountains away from the main thre
   assert.equal(app.sent.find(item => item.type === 'init').imageUrl, 'https://samuelshaw.ca/mountains.png');
   let workerReads = 0;
   const worker = vm.createContext({ self: { postMessage() {} }, performance: { now: () => 0 }, setTimeout: () => 1, clearTimeout() {},
-    fetch: async () => ({ ok: true, blob: async () => ({}) }), createImageBitmap: async () => ({}),
+    fetch: async () => ({ ok: true, blob: async () => ({}) }), createImageBitmap: async () => ({width:1280,height:853}),
     OffscreenCanvas: class { getContext() { return { ...app.context2d, getImageData(_, __, width, height) { workerReads++; return { data: new Uint8ClampedArray(width * height * 4) }; } }; } }
   });
   vm.runInContext(app.workerCode, worker);
@@ -48,9 +48,9 @@ test('worker path fetches, decodes and samples mountains away from the main thre
   assert.ok(workerReads >= 1);
   const composition = app.draws.find(args => args.length === 5);
   assert.equal(composition[2] + composition[4], resize.rows);
-  assert.ok(Math.abs(composition[3]/composition[4] - 1280/600) < .01, 'illustration retains its proportions');
-  assert.ok(composition[1] < 0, 'phone crops to the central massif');
-  assert.equal(resize.columns,195);
+  assert.ok(Math.abs(composition[3]/composition[4] - 1280/853) < .01, 'valley retains its proportions');
+  assert.ok(composition[1] < 0, 'phone crops into the valley');
+  assert.equal(resize.columns,156);
 });
 test('browsers without worker support retain the image-sampling fallback', async () => {
   const app = setup(false);
