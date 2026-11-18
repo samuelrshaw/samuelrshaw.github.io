@@ -2,7 +2,7 @@
    Image: { type: 'image', src: '/media/photo.jpg', alt: 'Description', caption: '...' }
    Video: { type: 'video', src: '/media/demo.mp4', poster: '/media/poster.jpg', caption: '...' } */
 window.PORTFOLIO = {
-  background: { src: '/media/glacial-valley.webp' },
+  background: { src: '/media/painted-valley.webp' },
   aboutCaptionRevision: "upload-75cd209ce6a2",
   aboutPhotos: [
   {
