@@ -3,17 +3,17 @@
    Video: { type: 'video', src: '/media/demo.mp4', poster: '/media/poster.jpg', caption: '...' } */
 window.PORTFOLIO = {
   background: { src: '/media/painted-valley.webp' },
-  aboutCaptionRevision: "upload-75cd209ce6a2",
+  aboutCaptionRevision: "reorder-20261122",
   aboutPhotos: [
   {
     "type": "image",
-    "src": "/media/about-01.jpg",
-    "previews": [{"src":"/media/about-01-640.webp","width":640},{"src":"/media/about-01-960.webp","width":960}],
-    "width": 1179,
-    "height": 884,
-    "title": "class-lab.jpg",
-    "alt": "A group selfie beside a tall tower made from thin sticks in a lecture hall.",
-    "caption": "Making the tallest tower with spaghetti and marshmallows."
+    "src": "/media/about-08.jpg",
+    "previews": [{"src":"/media/about-08-640.webp","width":640},{"src":"/media/about-08-960.webp","width":960}],
+    "width": 2000,
+    "height": 1500,
+    "title": "speaker-build.jpg",
+    "alt": "A group selfie of five students in a workshop, one holding a homemade cardboard speaker with a circuit board attached.",
+    "caption": "Building a speaker from scratch"
   },
   {
     "type": "image",
@@ -74,13 +74,91 @@ window.PORTFOLIO = {
     "title": "on-stage.jpg",
     "alt": "Three musicians performing on stage with a keyboard, bass guitar, and electric guitar.",
     "caption": "Preforming at a charity fundraiser"
+  },
+  {
+    "type": "image",
+    "src": "/media/about-09.jpg",
+    "previews": [{"src":"/media/about-09-640.webp","width":640},{"src":"/media/about-09-960.webp","width":960}],
+    "width": 1500,
+    "height": 2000,
+    "title": "soldering.jpg",
+    "alt": "Hands working at an electronics bench beside a 3D printed battlebot chassis, a brushless motor, and a small gear motor.",
+    "caption": "Soldering for the battle bot"
+  },
+  {
+    "type": "video",
+    "src": "/media/about-10.mp4",
+    "poster": "/media/about-10-poster.jpg",
+    "title": "rc-car-test.mp4",
+    "caption": "First test of my autonomous RC car"
+  },
+  {
+    "type": "image",
+    "src": "/media/about-01.jpg",
+    "previews": [{"src":"/media/about-01-640.webp","width":640},{"src":"/media/about-01-960.webp","width":960}],
+    "width": 1179,
+    "height": 884,
+    "title": "class-lab.jpg",
+    "alt": "A group selfie beside a tall tower made from thin sticks in a lecture hall.",
+    "caption": "Making the tallest tower with spaghetti and marshmallows."
   }
 ],
+  /* Projects appear in this order on the projects page and in "recent-projects" on home.
+     slug: public URL (/projects/<slug>/). tagline: short line in recent-projects.
+     glyph: symbol for the recent-projects icon (Vollo uses its logo instead).
+     mediaKind: 'screenshot' or 'photo', the placeholder label when media is missing. */
   projects: {
+    moonwalker: {
+      name: 'Moonwalker',
+      slug: 'moonwalker',
+      filename: 'moonwalker',
+      category: 'robotics / combat robot',
+      tagline: '150 g spinner, best in reverse',
+      glyph: '⚙',
+      mediaKind: 'photo',
+      pageTitle: 'Moonwalker 150g Fairyweight Battlebot | Samuel Shaw',
+      overviewHeading: '150 grams of spinning plastic.',
+      notesFile: 'project-lessons.txt',
+      notesEyebrow: 'looking back',
+      notesHeading: 'Nothing works the first time.',
+      description: 'A 150 g spinner that drove best in reverse.',
+      introduction: 'A 150 g “fairyweight” spinner battlebot I built with WATBOTS, the University of Waterloo’s combat robotics design team.',
+      overview: [
+        'A 150 g fairyweight combat robot with a spinning weapon.',
+        'Designed in SolidWorks over two months, through several complete design iterations.',
+        '3D printed in PLA+ and TPU.',
+        'Built with the WATBOTS design team at the University of Waterloo.',
+        'Named Moonwalker because it drove better backwards than forwards.'
+      ],
+      notes: [
+        'Learned SolidWorks from scratch and modeled multiple complete builds before settling on a design.',
+        'A few days out, the robot was 10 g over the 150 g limit and had almost no space inside for the electronics.',
+        'Redesigned it heavily the day before the competition, reprinted the whole robot, and spent hours wiring, soldering, insulating, and fitting everything inside.',
+        'On competition day it didn’t work. For four hours, each fix exposed the next problem: solder joints, dead motors, wiring.',
+        'The robot was front-heavy, so its nose dug into the uneven arena floor. Driving backwards worked better, which gave it its name.',
+        'Fight 1: got flipped and lost. Over lunch another motor died. We got a semi-working fix for fight 2, but screws worked loose and we had to forfeit.',
+        'Next time: leave a weight buffer, balance the robot, plan wiring space in CAD, test earlier, and use thread locker.',
+        'Biggest takeaway: things rarely work the first time. Planning for failure and debugging fast matter as much as the design.'
+      ],
+      media: [
+        { type: 'image', src: '/media/moonwalker-desk.jpg', width: 2000, height: 1500, previews: [{"src":"/media/moonwalker-desk-640.webp","width":640},{"src":"/media/moonwalker-desk-960.webp","width":960}], title: 'moonwalker.jpg', alt: 'Moonwalker, a small purple and black 3D printed battlebot with a black vertical spinner disc and white TPU wheels, sitting on a wooden table.', caption: 'Moonwalker, 150 g of PLA+ and TPU.' },
+        { type: 'image', src: '/media/moonwalker-cad.png', width: 1182, height: 743, previews: [{"src":"/media/moonwalker-cad-640.webp","width":640},{"src":"/media/moonwalker-cad-960.webp","width":960}], title: 'solidworks-model.png', alt: 'SolidWorks render of an earlier Moonwalker design with a vertical spinner, two side wheels, and two front forks.', caption: 'One of the earlier SolidWorks iterations.' }
+      ],
+      video: { type: 'video', src: '/media/moonwalker-clip.mp4', title: 'arena.mp4', poster: '/media/moonwalker-clip-poster.jpg', caption: 'Moonwalker in the arena at competition.' }
+    },
     library: {
       name: 'Digital Music Library',
+      slug: 'library',
       filename: 'digital-music-library',
       category: 'software / organization',
+      tagline: 'sheet music, organized',
+      glyph: '♫',
+      mediaKind: 'screenshot',
+      pageTitle: 'Digital Music Library and Sheet Music Catalogue | Samuel Shaw',
+      overviewHeading: 'A place for every score.',
+      notesFile: 'behind-the-project.txt',
+      notesEyebrow: 'a few notes',
+      notesHeading: 'From scores to records.',
       description: 'Sheet music, a little easier to find.',
       introduction: 'A digital catalogue that makes a music library easier to search and organize.',
       overview: [
@@ -102,8 +180,16 @@ window.PORTFOLIO = {
     drift: {
       name: 'Vollo',
       logo: { src: '/media/vollo-logo.webp' },
+      slug: 'vollo',
       filename: 'vollo',
       category: 'app / file sharing',
+      tagline: 'files, minus the fuss',
+      mediaKind: 'screenshot',
+      pageTitle: 'Vollo File Sharing App | Samuel Shaw',
+      overviewHeading: 'Send it over.',
+      notesFile: 'project-lessons.txt',
+      notesEyebrow: 'looking back',
+      notesHeading: 'Things I learned from this project.',
       description: 'Files and messages. From your device to theirs.',
       introduction: 'A quick, simple way to share files and messages wirelessly between devices.',
       overview: [

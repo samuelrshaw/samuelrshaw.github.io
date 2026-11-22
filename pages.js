@@ -1,7 +1,7 @@
 /* Shared renderer: used by the static build and browser navigation. */
 (() => {
   'use strict';
-  const routes = ['/', '/about/', '/projects/', '/projects/vollo/', '/projects/library/'];
+  const routes = ['/', '/about/', '/projects/', '/projects/moonwalker/', '/projects/vollo/', '/projects/library/'];
   function normalizePath(value) {
     let path = value.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
     if (path === '/projects/drift') path = '/projects/vollo';
@@ -12,7 +12,10 @@
     const aboutPhoto = index => ({ ...config.aboutPhotos[index], ...(captionEdits[index] || {}) });
     const canonicalPath = normalizePath(rawPath);
     const publicPath = canonicalPath.replace(/\/$/, '') || '/';
-    const path = publicPath === '/projects/vollo' ? '/projects/drift' : publicPath;
+    const path = publicPath;
+    const projectIds = Object.keys(config.projects);
+    const projectFor = slug => projectIds.find(id => config.projects[id].slug === slug);
+    const projectPath = id => '/projects/' + config.projects[id].slug + '/';
     let notFound = false;
   function captionFields(index) {
     const photo = aboutPhoto(index);
@@ -60,11 +63,21 @@
     if (id === 'drift') {
       return '<span class="project-glyph vollo-glyph" aria-hidden="true"><span class="vollo-logo-mark" style="background-image:url(&quot;' + escape(config.projects.drift.logo.src) + '&quot;)"></span></span>';
     }
-    return '<span class="project-glyph peach" aria-hidden="true">&#9835;</span>';
+    return '<span class="project-glyph project-glyph-' + escape(config.projects[id].slug) + '" aria-hidden="true">' + escape(config.projects[id].glyph || '') + '</span>';
   }
 
   function recent() {
-    return frame('recent-projects', `<div class="recent-body"><p class="small-label">a couple things i've made</p><a class="recent-project" href="/projects/vollo/">${projectGlyph('drift')}<span><strong>Vollo</strong><small>files, minus the fuss</small></span>${arrow}</a><a class="recent-project" href="/projects/library/">${projectGlyph('library')}<span><strong>Digital Music Library</strong><small>sheet music, organized</small></span>${arrow}</a><a class="text-link all-projects" href="/projects/">all projects <span aria-hidden="true">→</span></a></div>`, 'recent-window');
+    const slide = (id, index) => {
+      const p = config.projects[id];
+      const lead = p.media[0];
+      const photo = lead?.type === 'image' && lead.src
+        ? `<img src="${escape(lead.previews?.[0]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="" ${index === 0 ? 'loading="eager"' : 'loading="lazy"'} decoding="async">`
+        : projectGlyph(id);
+      const hidden = index === 0 ? '' : ' aria-hidden="true" inert';
+      return `<div class="slide${index === 0 ? ' is-active' : ''}" data-slide="${index}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${projectIds.length}"${hidden}><a class="slide-link" href="${projectPath(id)}"><span class="slide-photo">${photo}</span><span class="slide-copy"><strong>${escape(p.name)}</strong><small>${escape(p.tagline)}</small>${arrow}</span></a></div>`;
+    };
+    const dots = projectIds.map((id, index) => `<button type="button" class="slide-dot" data-slide-to="${index}" aria-label="Show ${escape(config.projects[id].name)}"${index === 0 ? ' aria-current="true"' : ''}></button>`).join('');
+    return frame('recent-projects', `<div class="recent-body"><p class="small-label">a few things i've made</p><div class="slideshow" data-slideshow aria-roledescription="carousel" aria-label="Recent projects"><div class="slides" aria-live="off">${projectIds.map(slide).join('')}</div><div class="slideshow-controls"><button type="button" class="slide-toggle" data-slide-toggle aria-label="Pause slideshow"><span aria-hidden="true">❚❚</span></button><span class="slide-dots">${dots}</span></div></div><a class="text-link all-projects" href="/projects/">all projects <span aria-hidden="true">→</span></a></div>`, 'recent-window');
   }
 
   function home() {
@@ -74,7 +87,6 @@
       { text: 'Searching for spring 2027 internships.', highlight: 'internship-highlight' }
     ])}<div class="intro-links"><a class="button" href="/projects/">View projects <span aria-hidden="true">→</span></a><a class="text-link" href="/about/">more about me</a></div><section class="current-projects" aria-labelledby="current-projects-title"><h2 class="small-label" id="current-projects-title">currently working on</h2>${bullets([
       'Autonomous Tower of Hanoi solver',
-      '150 g “fairyweight” battle bot',
       'Autonomous RC car'
     ])}</section></div>`, 'intro-window', 'Introduction')}${recent()}</div>`;
   }
@@ -88,26 +100,34 @@
   function projectCard(id) {
     const p = config.projects[id];
     const lead = p.media[0];
-    const path = '/projects/' + (id === 'drift' ? 'vollo' : id) + '/';
-    return frame(`${p.filename}.project`, `<a class="project-card-body" href="${path}" aria-label="View ${escape(p.name)}">
-      <div class="card-preview"><img src="${escape(lead.previews?.[1]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="${escape(lead.alt)}" decoding="async"></div>
+    const preview = lead?.type === 'image' && lead.src
+      ? `<img src="${escape(lead.previews?.[1]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="${escape(lead.alt)}" decoding="async">`
+      : `<div class="empty-media card-empty"><span class="placeholder-symbol" aria-hidden="true">${escape(p.glyph || '＋')}</span><span>${escape(p.mediaKind || 'photo')}s to come</span></div>`;
+    return frame(`${p.filename}.project`, `<a class="project-card-body" href="${projectPath(id)}" aria-label="View ${escape(p.name)}">
+      <div class="card-preview">${preview}</div>
       <div class="card-copy"><div class="small-label">${escape(p.category)}</div><h2>${escape(p.name)}</h2><p>${escape(p.description)}</p><span class="card-open" aria-hidden="true">↗</span></div>
     </a>`, `project-card ${id}-card`);
   }
 
   function projects() {
-    return `${frame('projects.txt', '<div class="page-heading"><a class="back-link" href="/">&#8592; back home</a><h1>a few things <em>i&#39;ve made.</em></h1></div>', 'heading-window', 'Projects')}<div class="desktop projects-desktop">${projectCard('library')}${projectCard('drift')}</div>`;
+    return `${frame('projects.txt', '<div class="page-heading"><a class="back-link" href="/">&#8592; back home</a><h1>a few things <em>i&#39;ve made.</em></h1></div>', 'heading-window', 'Projects')}<div class="desktop projects-desktop">${projectIds.map(projectCard).join('')}</div>`;
   }
 
   function detail(id) {
     const p = config.projects[id];
     const title = frame(`${p.filename}.txt`, `<div class="page-heading detail-heading"><a class="back-link" href="/projects/">&#8592; all projects</a><h1>${escape(p.name)}<span class="heading-period">.</span></h1><p>${escape(p.introduction)}</p></div>`, 'heading-window', p.name);
-    const lead = mediaWindow(`${p.filename}-01.png`, { ...p.media[0], priority: true }, 'detail-photo-one', 'screenshot');
-    const overview = frame('the-short-version.txt', `<div class="detail-notes"><p class="eyebrow">what it is</p><h2>${id === 'drift' ? 'Send it over.' : 'A place for every score.'}</h2>${bullets(p.overview)}</div>`, 'overview-window');
-    const lessons = frame(id === 'drift' ? 'project-lessons.txt' : 'behind-the-project.txt', `<div class="detail-notes"><p class="eyebrow">${id === 'drift' ? 'looking back' : 'a few notes'}</p><h2>${id === 'drift' ? 'Things I learned from this project.' : 'From scores to records.'}</h2>${bullets(p.notes)}</div>`, 'process-window');
-    const video = p.video ? mediaWindow(`${p.filename}-demo.mp4`, p.video, 'detail-video', 'video') : '';
-    const supporting = p.media.slice(1).map(item => mediaWindow(item.title, item, 'detail-photo-two', 'screenshot')).join('');
-    return `<div class="project-desktop project-desktop-${id === 'drift' ? 'vollo' : 'library'}">${title}${lead}${overview}${video}${supporting}${lessons}</div>`;
+    const kind = p.mediaKind || 'screenshot';
+    const lead = mediaWindow(`${p.filename}-01.${kind === 'photo' ? 'jpg' : 'png'}`, { ...p.media[0], priority: true }, 'detail-photo-one', kind);
+    const overview = frame('the-short-version.txt', `<div class="detail-notes"><p class="eyebrow">what it is</p><h2>${escape(p.overviewHeading)}</h2>${bullets(p.overview)}</div>`, 'overview-window');
+    const lessons = frame(p.notesFile, `<div class="detail-notes"><p class="eyebrow">${escape(p.notesEyebrow)}</p><h2>${escape(p.notesHeading)}</h2>${bullets(p.notes)}</div>`, 'process-window' + (p.notes.length > 4 ? ' notes-columns' : ''));
+    // Layout slots: heading and overview on the left; lead media and one more piece (the first supporting
+    // image, or else the video) on the right. Anything left over, usually the video, sits full width below.
+    const extras = p.media.slice(1);
+    const sideItem = extras.shift();
+    const side = sideItem ? mediaWindow(sideItem.title, sideItem, 'detail-photo-two detail-side', kind) : '';
+    const video = p.video ? mediaWindow(`${p.filename}-demo.mp4`, p.video, 'detail-video ' + (side ? 'detail-extra' : 'detail-side'), 'video') : '';
+    const supporting = extras.map(item => mediaWindow(item.title, item, 'detail-photo-two detail-extra', kind)).join('');
+    return `<div class="project-desktop project-desktop-${escape(p.slug)}">${title}${lead}${overview}${side}${lessons}${video}${supporting}</div>`;
   }
 
 
@@ -117,17 +137,17 @@
     if (path === '/') html = home();
     else if (path === '/about') { page = 'about'; html = about(); title = 'About — Samuel Shaw'; }
     else if (path === '/projects') { page = 'projects'; html = projects(); title = 'Projects — Samuel Shaw'; }
-    else if (path.startsWith('/projects/') && Object.hasOwn(config.projects, path.split('/')[2]) && path.split('/').length === 3) {
-      page = 'projects'; const id = path.split('/')[2]; html = detail(id); title = id === 'drift' ? 'Vollo File Sharing App | Samuel Shaw' : 'Digital Music Library and Sheet Music Catalogue | Samuel Shaw';
+    else if (path.startsWith('/projects/') && path.split('/').length === 3 && projectFor(path.split('/')[2])) {
+      page = 'projects'; const id = projectFor(path.split('/')[2]); html = detail(id); title = config.projects[id].pageTitle;
     } else { notFound = true; title = 'Page not found | Samuel Shaw'; html = `<div class="page-heading"><h1>that tab is <em>missing.</em></h1><p>Let's get you back to somewhere familiar.</p><a class="button" href="/">back home →</a></div>`; }
 
     const descriptions = {
-      '/': "Explore Samuel Shaw's software and robotics projects, including Vollo and a digital music library. Mechatronics engineering student at the University of Waterloo.",
+      '/': "Explore Samuel Shaw's software and robotics projects, including the Moonwalker battlebot, Vollo, and a digital music library. Mechatronics engineering student at the University of Waterloo.",
       '/about': 'Meet Samuel Shaw, a University of Waterloo mechatronics engineering student. Photos from projects, music, travel, and life outside the classroom.',
-      '/projects': 'Explore software projects by Samuel Shaw, including Vollo wireless file sharing and the Digital Music Library searchable catalogue.'
+      '/projects': 'Explore robotics and software projects by Samuel Shaw, including the Moonwalker fairyweight battlebot, Vollo wireless file sharing, and the Digital Music Library searchable catalogue.'
     };
-    const id = path.split('/')[2];
-    const description = descriptions[path] || (config.projects[id] ? config.projects[id].introduction + ' A project by Samuel Shaw, mechatronics engineering student at Waterloo.' : 'This page could not be found.');
+    const id = path.startsWith('/projects/') ? projectFor(path.split('/')[2]) : undefined;
+    const description = descriptions[path] || (id ? config.projects[id].introduction + ' A project by Samuel Shaw, mechatronics engineering student at Waterloo.' : 'This page could not be found.');
     return { html, page, title, description, canonicalPath, notFound };
   }
   globalThis.PortfolioPages = { routes, normalizePath, render };

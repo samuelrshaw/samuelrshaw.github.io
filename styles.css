@@ -59,6 +59,7 @@ main { padding-block: clamp(36px,7vh,76px) 72px; }
 .window-dots i:nth-child(2) { background: #e8d9a7; }
 .window-dots i:last-child { background: #bbc5b6; }
 .intro-window .window-chrome,.heading-window .window-chrome,.drift-card .window-chrome { background: var(--lavender); }
+.moonwalker-card .window-chrome,.project-desktop-moonwalker .heading-window .window-chrome { background: var(--sun); }
 .recent-window .window-chrome,.library-card .window-chrome,.detail-video .window-chrome { background: var(--peach); }
 .home-desktop { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(270px,1fr); gap: clamp(24px,4vw,64px); align-items: start; }
 .intro-body { padding: var(--pad); }
@@ -83,11 +84,29 @@ h1,h2 { font-family: var(--serif); font-weight: 400; line-height: 1.05; letter-s
 .recent-window { margin-top: clamp(42px,9vh,96px); }
 .recent-body { padding: clamp(20px,2.6vw,34px); }
 .recent-body > .small-label { margin-bottom: 14px; }
-.recent-project { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--divider); }
-.recent-project:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.recent-project small { display: block; color: var(--muted); font-size: 13px; }
+.slides { display: grid; }
+.slide { grid-area: 1/1; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+.slide.is-active { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.slide-link { display: block; }
+.slide-photo { display: grid; place-items: center; aspect-ratio: 4/3; overflow: hidden; border: 1px solid var(--divider); border-radius: 6px; background: #ede9e2; }
+.slide-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.slide-link:hover .slide-photo img { transform: scale(1.03); }
+.slide-copy { position: relative; display: block; padding: 13px 30px 2px 0; }
+.slide-copy strong { display: block; font-size: 17px; }
+.slide-copy small { display: block; color: var(--muted); font-size: 13px; }
+.slide-copy > span[aria-hidden] { position: absolute; top: 15px; right: 2px; }
+.slide-link:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.slideshow-controls { display: flex; align-items: center; gap: 8px; padding: 8px 0 12px; border-bottom: 1px solid var(--divider); }
+.slide-toggle { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--divider); border-radius: 5px; background: var(--paper); color: var(--muted); font: 9px/1 var(--mono); cursor: pointer; }
+.slide-toggle:hover { border-color: var(--line); color: var(--ink); }
+.slide-dots { display: flex; }
+.slide-dot { position: relative; width: 26px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.slide-dot::before { content: ''; position: absolute; top: 11px; left: 9px; width: 7px; height: 7px; border-radius: 4px; background: var(--divider); transition: width .3s ease, left .3s ease, background-color .3s ease; }
+.slide-dot:hover::before { background: #b3a9b8; }
+.slide-dot[aria-current="true"]::before { left: 5px; width: 16px; background: #91859e; }
 .project-glyph { display: grid; place-items: center; width: 41px; height: 41px; border: 1px solid #a59aa8; border-radius: 8px; background: var(--peach); font-size: 22px; }
 .vollo-glyph { background: #f5f7fc; }
+.project-glyph-moonwalker { background: var(--sun); }
 .vollo-logo-mark { width: 27px; height: 27px; background-size: contain; background-repeat: no-repeat; }
 .all-projects { display: inline-block; margin-top: 18px; }
 .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #a69bab; }
@@ -99,7 +118,7 @@ main > .heading-window { width: fit-content; max-width: 100%; margin-bottom: 24p
 main > .heading-window .page-heading { padding: 10px 24px 17px; }
 main > .heading-window h1 { font-size: clamp(32px,3.1vw,46px); }
 .projects-desktop,.project-desktop { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: clamp(22px,3vw,40px); }
-.drift-card { margin-top: 32px; }
+.projects-desktop > .project-card:nth-child(2n) { margin-top: 32px; }
 .project-card-body { display: block; }
 .project-card-body:focus-visible { outline-offset: -4px; }
 .card-preview { padding: clamp(12px,2vw,28px); background: #ede9e2; }
@@ -116,7 +135,19 @@ main > .heading-window h1 { font-size: clamp(32px,3.1vw,46px); }
 .detail-notes .notes-list { margin-top: 18px; }
 .detail-photo-one .window-chrome { background: #e0dbe9; }
 .project-desktop-library .heading-window .window-chrome { background: var(--peach); }
-.project-desktop-library .process-window { grid-column: 1/-1; }
+/* Detail slots: rows span so short windows don't leave gaps beside tall ones. */
+@media (min-width: 701px) {
+  .project-desktop > .heading-window { grid-column: 1; grid-row: 1; }
+  .project-desktop > .detail-photo-one { grid-column: 2; grid-row: 1 / span 2; }
+  .project-desktop > .overview-window { grid-column: 1; grid-row: 2 / span 2; }
+  .project-desktop > .detail-side { grid-column: 2; grid-row: 3; }
+  .project-desktop > .process-window,.project-desktop > .detail-extra { grid-column: 1 / -1; }
+  .notes-columns .notes-list { display: block; columns: 2; column-gap: clamp(28px,4vw,56px); }
+  .notes-columns .notes-list li { break-inside: avoid; margin-bottom: 10px; }
+}
+.empty-media { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 220px; padding: 24px; background: repeating-linear-gradient(135deg,#efebe4 0 10px,#e9e4dc 10px 20px); color: var(--muted); font: 12px/1.5 var(--mono); text-align: center; }
+.empty-media .placeholder-symbol { font-size: 30px; line-height: 1; color: #91859e; }
+.card-empty { aspect-ratio: 16/9; min-height: 0; border-radius: 3px; }
 .about-toolbar { margin-bottom: 18px; }
 .about-toolbar .back-link { padding: 4px 10px; background: var(--paper); border: 1px solid var(--divider); border-radius: 5px; }
 .about-desktop { columns: 3; column-gap: 24px; }

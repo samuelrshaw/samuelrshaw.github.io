@@ -67,6 +67,7 @@
       else link.removeAttribute('aria-current');
     });
     main.dataset.route = result.canonicalPath;
+    startSlideshow();
   }
   function migrateHash() {
     if (!location.hash.startsWith('#/')) return false;
@@ -77,6 +78,50 @@
     return false;
   }
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Home "recent-projects" slideshow. Every render starts on the first slide (the first project in content.js). */
+  const slideDelay = 5000;
+  let slideTimer;
+  function showSlide(show, index) {
+    const slides = show.querySelectorAll('.slide');
+    const active = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === active);
+      slide.inert = i !== active;
+      if (i === active) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
+    });
+    show.querySelectorAll('[data-slide-to]').forEach((dot, i) => {
+      if (i === active) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+    });
+    show.dataset.index = active;
+  }
+  function setSlidePaused(show, paused) {
+    show.dataset.paused = paused;
+    const toggle = show.querySelector('[data-slide-toggle]');
+    toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    toggle.firstElementChild.textContent = paused ? '▶' : '❚❚';
+  }
+  function startSlideshow() {
+    if (slideTimer) clearTimeout(slideTimer);
+    const show = main.querySelector?.('[data-slideshow]');
+    if (!show) return;
+    if (!show.dataset.ready) {
+      show.dataset.ready = 'true';
+      if (reduceMotion()) setSlidePaused(show, true);
+      const hold = () => { show.dataset.hold = 'true'; clearTimeout(slideTimer); };
+      const release = () => { delete show.dataset.hold; startSlideshow(); };
+      show.addEventListener('mouseenter', hold);
+      show.addEventListener('mouseleave', release);
+      show.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) hold(); });
+      show.addEventListener('focusout', event => { if (!show.contains(event.relatedTarget)) release(); });
+    }
+    if (show.dataset.paused === 'true' || show.dataset.hold) return;
+    slideTimer = setTimeout(() => {
+      if (!show.isConnected) return;
+      showSlide(show, Number(show.dataset.index || 0) + 1);
+      startSlideshow();
+    }, slideDelay);
+  }
   const sceneryToggle = document.querySelector('.scenery-toggle');
   if (sceneryToggle) {
     const returnButton = document.querySelector('.scenery-return');
@@ -115,7 +160,7 @@
   let navigation = 0;
   let transition;
   function projectPath(path) {
-    return /^\/projects\/(vollo|library)\/$/.test(path);
+    return /^\/projects\/[^/]+\/$/.test(path);
   }
   function preview(path) {
     if (!path) return null;
@@ -190,6 +235,17 @@
   window.addEventListener('popstate', () => visit(history.state || {}));
   window.addEventListener('hashchange', () => {
     if (location.hash.startsWith('#/') && !migrateHash()) render();
+  });
+
+  main.addEventListener('click', event => {
+    const show = event.target.closest('[data-slideshow]');
+    if (!show) return;
+    const dot = event.target.closest('[data-slide-to]');
+    if (dot) showSlide(show, Number(dot.dataset.slideTo));
+    else if (event.target.closest('[data-slide-toggle]')) setSlidePaused(show, show.dataset.paused !== 'true');
+    else return;
+    if (!show.matches(':hover')) delete show.dataset.hold;
+    startSlideshow();
   });
 
   main.addEventListener('click', event => {
@@ -285,6 +341,8 @@
     const hasSavedCaptions = path === '/about/' && Object.keys(captionEdits).length > 0;
     if (main.dataset.route !== path || hasSavedCaptions) {
       render();
+    } else {
+      startSlideshow();
     }
   }
 })();

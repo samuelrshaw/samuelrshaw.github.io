@@ -55,6 +55,6 @@ export function build() {
   }
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + pages.routes.map(route => '  <url><loc>https://samuelshaw.ca' + route + '</loc></url>').join('\n') + '\n</urlset>\n';
   fs.writeFileSync(new URL('sitemap.xml', root), sitemap);
-  console.log('Generated five static pages, 404.html, and sitemap.xml.');
+  console.log('Generated ' + pages.routes.length + ' static pages, 404.html, and sitemap.xml.');
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) build();
