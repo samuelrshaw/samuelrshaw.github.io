@@ -69,8 +69,8 @@
   function recent() {
     const slide = (id, index) => {
       const p = config.projects[id];
-      const lead = p.media[0];
-      const photo = lead?.type === 'image' && lead.src
+      const lead = p.cover || p.media[0];
+      const photo = (p.cover || lead?.type === 'image') && lead.src
         ? `<img src="${escape(lead.previews?.[0]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="" ${index === 0 ? 'loading="eager"' : 'loading="lazy"'} decoding="async">`
         : projectGlyph(id);
       const hidden = index === 0 ? '' : ' aria-hidden="true" inert';
@@ -98,8 +98,8 @@
 
   function projectCard(id) {
     const p = config.projects[id];
-    const lead = p.media[0];
-    const preview = lead?.type === 'image' && lead.src
+    const lead = p.cover ? { ...p.cover, alt: p.media[0]?.alt || '' } : p.media[0];
+    const preview = (p.cover || lead?.type === 'image') && lead.src
       ? `<img src="${escape(lead.previews?.[1]?.src || lead.src)}" width="${lead.width}" height="${lead.height}" alt="${escape(lead.alt)}" decoding="async">`
       : `<div class="empty-media card-empty"><span class="placeholder-symbol" aria-hidden="true">${escape(p.glyph || '＋')}</span><span>${escape(p.mediaKind || 'photo')}s to come</span></div>`;
     return frame(`${p.filename}.project`, `<a class="project-card-body" href="${projectPath(id)}" aria-label="View ${escape(p.name)}">
@@ -126,6 +126,11 @@
     const side = sideItem ? mediaWindow(sideItem.title, sideItem, 'detail-photo-two detail-side', kind) : '';
     const video = p.video ? mediaWindow(`${p.filename}-demo.mp4`, p.video, 'detail-video ' + (side ? 'detail-extra' : 'detail-side'), 'video') : '';
     const supporting = extras.map(item => mediaWindow(item.title, item, 'detail-photo-two detail-extra', kind)).join('');
+    if (p.layout === 'pinboard') {
+      // Three loose columns, like things pinned to a board. On narrow screens the columns dissolve
+      // (display: contents) and `order` puts the pieces back in reading order.
+      return `<div class="project-desktop pinboard project-desktop-${escape(p.slug)}"><div class="pin-col pin-col-1">${title}${lessons}</div><div class="pin-col pin-col-2">${lead}${video}${supporting}</div><div class="pin-col pin-col-3">${overview}${side}</div></div>`;
+    }
     return `<div class="project-desktop project-desktop-${escape(p.slug)}">${title}${lead}${overview}${side}${lessons}${video}${supporting}</div>`;
   }
 

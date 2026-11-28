@@ -149,6 +149,9 @@ window.PORTFOLIO = {
     hanoi: {
       name: 'Tower of Hanoi Gantry',
       slug: 'hanoi',
+      layout: 'pinboard',
+      // Square image for the homepage slideshow and the projects card, framed so the whole gantry fits.
+      cover: { src: '/media/hanoi-cover.jpg', width: 960, height: 960, previews: [{"src":"/media/hanoi-cover-640.webp","width":640},{"src":"/media/hanoi-cover-960.webp","width":960}] },
       filename: 'hanoi-gantry',
       category: 'robotics / gantry',
       tagline: 'a gantry that solves the puzzle itself',
@@ -185,6 +188,8 @@ window.PORTFOLIO = {
     library: {
       name: 'Digital Music Library',
       slug: 'library',
+      // Square crop of the catalogue (logo, filters, and scores) so it reads at slideshow size.
+      cover: { src: '/media/library-cover.jpg', width: 960, height: 960, previews: [{"src":"/media/library-cover-640.webp","width":640},{"src":"/media/library-cover-960.webp","width":960}] },
       filename: 'digital-music-library',
       category: 'software / organization',
       tagline: 'sheet music, organized',
