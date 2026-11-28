@@ -146,6 +146,42 @@ window.PORTFOLIO = {
       ],
       video: { type: 'video', src: '/media/moonwalker-clip.mp4', title: 'arena.mp4', poster: '/media/moonwalker-clip-poster.jpg', caption: 'Moonwalker in the arena at competition.' }
     },
+    hanoi: {
+      name: 'Tower of Hanoi Gantry',
+      slug: 'hanoi',
+      filename: 'hanoi-gantry',
+      category: 'robotics / gantry',
+      tagline: 'a gantry that solves the puzzle itself',
+      glyph: '⇅',
+      mediaKind: 'photo',
+      pageTitle: 'Autonomous Tower of Hanoi Gantry Solver | Samuel Shaw',
+      overviewHeading: 'One disk at a time.',
+      notesFile: 'project-lessons.txt',
+      notesEyebrow: 'looking back',
+      notesHeading: 'From VEX parts to a printed gantry.',
+      description: 'A gantry robot that solves the Tower of Hanoi on its own.',
+      introduction: 'An autonomous gantry robot that solves the Tower of Hanoi puzzle, moving each disk with a 3D printed rack-and-pinion lift and a rubber-band claw.',
+      overview: [
+        'An autonomous gantry that solves the Tower of Hanoi puzzle by itself.',
+        'A recursive Hanoi function plans every move.',
+        'A 3D printed beam and supports carry the gantry.',
+        'A 3D printed rack and pinion raises and lowers the claw.',
+        'Solved the puzzle on demo day.',
+        'I worked on both the physical gantry and the code.'
+      ],
+      notes: [
+        'Started from a VEX frame, then replaced it with a stiffer 3D printed beam and supports.',
+        'Designed a 3D printed rack and pinion to raise and lower the claw.',
+        'Went through several claw designs. Rubber bands on the fingers gave it a reliable grip on every disk.',
+        'Built the solver around a recursive Hanoi function, which breaks the stack into smaller stacks until each move is a single disk.',
+        'Tuned the gantry body and the code together until it moved the full stack from start to finish.'
+      ],
+      media: [
+        { type: 'image', src: '/media/hanoi-gantry.jpg', width: 1500, height: 2000, previews: [{"src":"/media/hanoi-gantry-640.webp","width":640},{"src":"/media/hanoi-gantry-960.webp","width":960}], title: 'gantry.jpg', alt: 'The finished Tower of Hanoi gantry on a lab bench: black 3D printed towers holding a white beam, a VEX carriage with a rubber-band claw, and three pegs with a stack of white hexagonal disks.', caption: 'The finished gantry with its 3D printed beam and supports.' },
+        { type: 'image', src: '/media/hanoi-vex-prototype.jpg', width: 1500, height: 2000, previews: [{"src":"/media/hanoi-vex-prototype-640.webp","width":640},{"src":"/media/hanoi-vex-prototype-960.webp","width":960}], title: 'vex-prototype.jpg', alt: 'An early gantry prototype built from grey VEX beams over three pegs, with a team member assembling parts at a table beside it.', caption: 'The first version, built on a VEX frame.' }
+      ],
+      video: { type: 'video', src: '/media/hanoi-solve.mp4', title: 'solve.mp4', poster: '/media/hanoi-solve-poster.jpg', caption: 'The gantry moving disks between pegs.' }
+    },
     library: {
       name: 'Digital Music Library',
       slug: 'library',

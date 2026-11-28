@@ -1,7 +1,7 @@
 /* Shared renderer: used by the static build and browser navigation. */
 (() => {
   'use strict';
-  const routes = ['/', '/about/', '/projects/', '/projects/moonwalker/', '/projects/vollo/', '/projects/library/'];
+  const routes = ['/', '/about/', '/projects/', '/projects/moonwalker/', '/projects/hanoi/', '/projects/vollo/', '/projects/library/'];
   function normalizePath(value) {
     let path = value.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
     if (path === '/projects/drift') path = '/projects/vollo';
@@ -86,7 +86,6 @@
       'Into software, robotics, and learning how things work.',
       { text: 'Searching for spring 2027 internships.', highlight: 'internship-highlight' }
     ])}<div class="intro-links"><a class="button" href="/projects/">View projects <span aria-hidden="true">→</span></a><a class="text-link" href="/about/">more about me</a></div><section class="current-projects" aria-labelledby="current-projects-title"><h2 class="small-label" id="current-projects-title">currently working on</h2>${bullets([
-      'Autonomous Tower of Hanoi solver',
       'Autonomous RC car'
     ])}</section></div>`, 'intro-window', 'Introduction')}${recent()}</div>`;
   }
@@ -142,9 +141,9 @@
     } else { notFound = true; title = 'Page not found | Samuel Shaw'; html = `<div class="page-heading"><h1>that tab is <em>missing.</em></h1><p>Let's get you back to somewhere familiar.</p><a class="button" href="/">back home →</a></div>`; }
 
     const descriptions = {
-      '/': "Explore Samuel Shaw's software and robotics projects, including the Moonwalker battlebot, Vollo, and a digital music library. Mechatronics engineering student at the University of Waterloo.",
+      '/': "Explore Samuel Shaw's software and robotics projects, including the Moonwalker battlebot, an autonomous Tower of Hanoi gantry, Vollo, and a digital music library. Mechatronics engineering student at the University of Waterloo.",
       '/about': 'Meet Samuel Shaw, a University of Waterloo mechatronics engineering student. Photos from projects, music, travel, and life outside the classroom.',
-      '/projects': 'Explore robotics and software projects by Samuel Shaw, including the Moonwalker fairyweight battlebot, Vollo wireless file sharing, and the Digital Music Library searchable catalogue.'
+      '/projects': 'Explore robotics and software projects by Samuel Shaw, including the Moonwalker fairyweight battlebot, an autonomous Tower of Hanoi gantry, Vollo wireless file sharing, and the Digital Music Library searchable catalogue.'
     };
     const id = path.startsWith('/projects/') ? projectFor(path.split('/')[2]) : undefined;
     const description = descriptions[path] || (id ? config.projects[id].introduction + ' A project by Samuel Shaw, mechatronics engineering student at Waterloo.' : 'This page could not be found.');

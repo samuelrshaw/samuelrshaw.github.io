@@ -11,6 +11,7 @@ const expected = {
   '/about/': 'Making the tallest tower',
   '/projects/': 'Digital Music Library',
   '/projects/moonwalker/': 'A 150 g fairyweight combat robot',
+  '/projects/hanoi/': 'A recursive Hanoi function plans every move',
   '/projects/vollo/': 'Let the receiver accept or decline',
   '/projects/library/': 'Bring music library records'
 };
@@ -34,7 +35,7 @@ test('every direct URL contains its content, unique metadata, and working asset 
     }
     titles.add(result.title); descriptions.add(result.description);
   }
-  assert.equal(titles.size, 6); assert.equal(descriptions.size, 6);
+  assert.equal(titles.size, 7); assert.equal(descriptions.size, 7);
 });
 test('project previews have one destination and the lead media follows the detail heading', () => {
   const home = pages.render(config, '/').html;
@@ -42,7 +43,7 @@ test('project previews have one destination and the lead media follows the detai
   assert.match(home, /class="internship-highlight"><strong>Searching for spring 2027 internships\.<\/strong>/);
   assert.ok(home.indexOf('View projects') < home.indexOf('currently working on'));
   const listing = pages.render(config, '/projects/').html;
-  for (const route of ['/projects/moonwalker/', '/projects/vollo/', '/projects/library/']) {
+  for (const route of ['/projects/moonwalker/', '/projects/hanoi/', '/projects/vollo/', '/projects/library/']) {
     assert.equal(listing.split('href="' + route + '"').length - 1, 1);
     const detail = pages.render(config, route).html;
     assert.ok(detail.indexOf('detail-photo-one') < detail.indexOf('overview-window'));
@@ -52,7 +53,7 @@ test('unknown routes have an error document and are excluded from the sitemap', 
   assert.equal(pages.render(config, '/does-not-exist/').notFound, true);
   assert.match(fs.readFileSync(new URL('404.html', root), 'utf8'), /content="noindex"/);
   const sitemap = fs.readFileSync(new URL('sitemap.xml', root), 'utf8');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 6);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 7);
   assert.ok(!sitemap.includes('#'));
   assert.ok(!sitemap.includes('404'));
 });
